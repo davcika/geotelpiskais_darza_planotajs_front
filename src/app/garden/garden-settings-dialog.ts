@@ -1,3 +1,4 @@
+import { TipComponent } from '../tour/tip.component';
 import { AfterViewInit, Component, computed, ElementRef, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -22,7 +23,7 @@ const TABS: { id: TabId; label: string }[] = [
 /** Visi dārza iestatījumi vienā dialogā pa cilnēm, bet zonu un elementu sarakstu atver karte */
 @Component({
   selector: 'app-garden-settings-dialog',
-  imports: [FormsModule, FrostCard, ItemsList],
+  imports: [TipComponent, FormsModule, FrostCard, ItemsList],
   styleUrls: ['./dialog.scss', './garden-settings-dialog.scss'],
   templateUrl: './garden-settings-dialog.html',
 

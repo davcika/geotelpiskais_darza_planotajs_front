@@ -28,9 +28,9 @@
       <app-frost-card [gardenId]="garden()!.id" [point]="point()" (done)="startDrawing()" />
     } @else {
       <p class="eyebrow">Outline your plot</p>
-      <p class="hint">Draw the border of the land you garden on. Beds and trees must stay inside it.</p>
+      <app-tip id="onboarding-zone-draw" text="Draw the border of the land you garden on. Beds and trees must stay inside it." />
       @if (drawn()) {
-        <p class="hint">Drag the corners to adjust the outline.</p>
+        <app-tip id="onboarding-zone-corners" text="Drag the corners to adjust the outline." />
       } @else {
         <app-draw-bar
           mode="Drawing outline"

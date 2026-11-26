@@ -65,16 +65,16 @@ export interface GardenInput {
   color: string;
 }
 
-/** Ikonu atslēgām jāsakrīt ar backend pārbaudi */
+/** Ikonu atslēgām jāsakrīt ar backend pārbaudi, vērtības ir sprite attēli */
 export const GARDEN_ICONS = {
-  leaf: '🌿',
-  carrot: '🥕',
-  flower: '🌸',
-  tree: '🌳',
-  apple: '🍎',
-  sun: '☀️',
-  house: '🏡',
-  drop: '💧',
+  leaf: '/icons/plants/parsley.png',
+  carrot: '/icons/plants/carrot.png',
+  flower: '/icons/plants/tulip.png',
+  tree: '/icons/plants/norway-maple.png',
+  apple: '/icons/plants/apple-tree.png',
+  sun: '/icons/plants/marigold.png',
+  house: '/icons/items/greenhouse.png',
+  drop: '/icons/items/water-barrel.png',
 } as const;
 export type GardenIcon = keyof typeof GARDEN_ICONS;
 export const GARDEN_ICON_KEYS = Object.keys(GARDEN_ICONS) as GardenIcon[];

@@ -4,10 +4,11 @@ import { GARDEN_ICONS, GardenIcon } from './garden-store';
 /** Krāsains aplis ar dārza ikonu */
 @Component({
   selector: 'app-garden-badge',
-  template: `<span class="badge" aria-hidden="true" [style.background]="color()" [style.width.px]="size()" [style.height.px]="size()">{{ glyph() }}</span>`,
+  template: `<span class="badge" aria-hidden="true" [style.background]="color()" [style.width.px]="size()" [style.height.px]="size()"><img [src]="glyph()" alt="" [width]="size() * 0.72" [height]="size() * 0.72" /></span>`,
   styles: `
     :host { display: inline-flex; }
     .badge { display: inline-grid; place-items: center; border-radius: 50%; font-size: 0.85em; line-height: 1; }
+    img { display: block; object-fit: contain; }
   `,
 })
 export class GardenBadge {

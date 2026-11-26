@@ -31,7 +31,7 @@
               @for (key of iconKeys; track key) {
                 <label class="chip" [title]="key">
                   <input type="radio" name="icon" [value]="key" [(ngModel)]="icon" [attr.aria-label]="key" />
-                  <span [style.background]="color + '33'">{{ icons[key] }}</span>
+                  <span [style.background]="color + '33'"><img [src]="icons[key]" alt="" width="24" height="24" /></span>
                 </label>
               }
             </div>
@@ -59,7 +59,7 @@
           <button type="button" class="btn small" (click)="changeAddress()">Change address…</button>
           <button type="button" class="btn small" [disabled]="!garden().hubGeometry" (click)="emitAndClose('editZone')">Edit zone on the map</button>
         </div>
-        <p class="muted hint">Your zone is the outline of your plot. Beds, trees and items must stay inside it.</p>
+        <app-tip id="settings-zone" text="Your zone is the outline of your plot. Beds, trees and items must stay inside it." />
         @if (isOwner()) {
           <div class="actions start delete-row">
             <button type="button" class="btn delete-link" (click)="emitAndClose('delete')">Delete garden…</button>
@@ -70,7 +70,7 @@
         <app-frost-card [gardenId]="garden().id" [point]="frostPoint" [initial]="garden().frost ?? null" skipLabel="Close" [stayOpen]="true" (done)="close()" />
       }
       @case ('items') {
-        <p class="muted">Greenhouses, cold frames, fences and other items in this garden. Place them from the map.</p>
+        <app-tip id="settings-items" text="Greenhouses, cold frames, fences and other items in this garden. Place them from the map." />
         @if (itemsError(); as e) {
           <p class="error" role="alert">{{ e }}</p>
         } @else if (itemTypes() && gardenItems()) {
@@ -114,7 +114,7 @@
               <button type="button" class="btn danger" [disabled]="busy()" (click)="revokeInvite()">Turn off link</button>
             </div>
           } @else {
-            <p class="muted">People you invite can change everything in this garden, except deleting it and managing people.</p>
+            <app-tip id="settings-invite" text="People you invite can change everything in this garden, except deleting it and managing people." />
             <div class="actions start">
               <button type="button" class="btn primary" [disabled]="busy()" (click)="createInvite()">Create invite link</button>
             </div>

@@ -23,7 +23,7 @@ import { problemDetail } from '../shared/format';
             @for (key of iconKeys; track key) {
               <label class="chip" [title]="key">
                 <input type="radio" name="icon" [value]="key" [(ngModel)]="icon" [attr.aria-label]="key" />
-                <span [style.background]="color + '33'">{{ icons[key] }}</span>
+                <span [style.background]="color + '33'"><img [src]="icons[key]" alt="" width="24" height="24" /></span>
               </label>
             }
           </div>

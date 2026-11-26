@@ -1,3 +1,4 @@
+import { TipComponent } from '../../tour/tip.component';
 import { AfterViewInit, Component, computed, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Feature } from 'ol';
@@ -35,7 +36,7 @@ const markerStyle = new Style({
 /** Lietotājs atrod adresi un uzzīmē dārza zonu, kurā jāietilpst visiem esošajiem objektiem */
 @Component({
   selector: 'app-onboarding-page',
-  imports: [AddressSearch, FrostCard, RouterLink, DrawBar],
+  imports: [TipComponent, AddressSearch, FrostCard, RouterLink, DrawBar],
   providers: [GardenApi],
   templateUrl: './onboarding-page.html',
   styleUrl: './onboarding-page.scss',

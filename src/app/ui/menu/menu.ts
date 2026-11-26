@@ -17,6 +17,8 @@ export class Menu {
   readonly label = input.required<string>();
   /** Ko rādīt šaurā ekrānā, ja nav dots, rāda label */
   readonly icon = input<string>();
+  /** Attēla ikona teksta ikonas vietā */
+  readonly iconSrc = input<string>();
   readonly tourId = input<string>();
   readonly align = input<'start' | 'end'>('start');
   readonly disabled = input(false);

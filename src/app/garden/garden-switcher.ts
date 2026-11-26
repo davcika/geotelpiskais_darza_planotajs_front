@@ -22,7 +22,7 @@ type Dialog = 'new' | 'settings' | 'delete' | null;
     .check { margin-left: auto; color: var(--color-primary); }
   `,
   template: `
-    <app-menu [label]="current()?.name ?? 'Garden'" [icon]="glyph()" tourId="garden-switcher">
+    <app-menu [label]="current()?.name ?? 'Garden'" [iconSrc]="glyph()" tourId="garden-switcher">
       @for (g of store.gardens(); track g.id) {
         <button type="button" class="menu-item item" [attr.aria-current]="g.id === current()?.id ? 'true' : null" [attr.title]="g.role === 'EDITOR' ? 'Shared by ' + g.ownerEmail : null" (click)="switchTo(g)">
           <app-garden-badge [icon]="g.icon" [color]="g.color" [size]="22" />

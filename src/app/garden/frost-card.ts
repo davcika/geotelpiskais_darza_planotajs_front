@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
+import { TipComponent } from '../tour/tip.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { dateToMonthDay, frostProblem, monthDayToDate } from './frost-logic';
 import { FrostDto, GardenStore } from './garden-store';
@@ -6,6 +7,7 @@ import { formatMonthDay, problemDetail } from '../shared/format';
 
 /** Salnu datumu kartīte, kur aprēķinu var pieņemt, ievadīt pašam vai izlaist */
 @Component({
+  imports: [TipComponent],
   selector: 'app-frost-card',
   styleUrl: './dialog.scss',
   styles: `
@@ -31,7 +33,7 @@ import { formatMonthDay, problemDetail } from '../shared/format';
           First autumn frost
           <input #firstInput class="field" type="date" [value]="toDate(first())" (input)="first.set(fromDate(firstInput.value))" />
         </label>
-        <p class="muted">Only the day and month are used.</p>
+        <app-tip id="frost-day-month" text="Only the day and month are used." />
         @if (problem(); as message) {
           <p class="error" role="alert">{{ message }}</p>
         }
