@@ -80,6 +80,11 @@ export class GardenApi {
     });
   }
 
+  /** Saglabā jau saglabātu objektu un ļauj sagaidīt atbildi */
+  save(feature: Feature): Observable<unknown> {
+    return this.http.put(objectUrl(feature.getId()!), toRequest(feature));
+  }
+
   delete(feature: Feature): void {
     const id = feature.getId();
     if (id === undefined) {

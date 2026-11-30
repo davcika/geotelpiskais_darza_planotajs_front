@@ -15,22 +15,22 @@
 
   @if (!emptyGarden()) {
     <app-menu label="View" icon="◐" tourId="view-menu">
-      <app-view-options [(seasonMonth)]="seasonMonth" [(yearsAhead)]="yearsAhead" [(listView)]="listView" [growableTrees]="growableTrees()" />
+      <app-view-options [(seasonMonth)]="seasonMonth" [(listView)]="listView" />
     </app-menu>
   }
 
-  <a class="btn" routerLink="/plants"><span aria-hidden="true">🌱</span><span class="label">Plants</span></a>
+  <a class="btn" routerLink="/plants"><span aria-hidden="true"><img src="/icons/plants/lettuce.png" alt="" aria-hidden="true" width="18" height="18" /></span><span class="label">Plants</span></a>
 
   <span class="spacer"></span>
 
   @if (warningCount() > 0 && !emptyGarden()) {
-    <app-menu [label]="'Warnings: ' + warningCount()" icon="⚠" tourId="warnings" align="end" triggerClass="warn">
+    <app-menu [label]="'Warnings: ' + warningCount()" icon="!" tourId="warnings" align="end" triggerClass="warn">
       <ul class="warnings" role="list">
         @for (warning of crownWarnings(); track warning) {
           <li class="crown"><span class="icon" aria-hidden="true">●</span><span>{{ warning }}</span></li>
         }
         @for (warning of bareWarnings(); track warning) {
-          <li><span class="icon" aria-hidden="true">⚠</span><span>{{ warning }}</span></li>
+          <li><span class="icon" aria-hidden="true">!</span><span>{{ warning }}</span></li>
         }
       </ul>
     </app-menu>
@@ -124,7 +124,7 @@
         <strong class="name">Garden items</strong>
         <button type="button" class="close" aria-label="Close items" (click)="paletteOpen.set(false)">×</button>
       </header>
-      <p class="hint">Drag an item onto the map, or click it and then click the map. Areas get a rectangle you can reshape: select it and drag corners (drag an edge to add one). Fences and lines: click points, then press Finish (Enter).</p>
+      <app-tip id="map-item-palette" text="Drag an item onto the map, or click it and then click the map. Areas get a rectangle you can reshape: select it and drag corners (drag an edge to add one). Fences and lines: click points, then press Finish (Enter)." />
       <app-item-palette [types]="itemTypes()" [selected]="placingType()?.key ?? null" (picked)="startPlacing($event)" />
     </aside>
   }
@@ -151,7 +151,7 @@
             <p class="hint">Climbing support.</p>
           }
         }
-        <p class="hint">Drag to move, drag corners to resize. Must stay inside your zone.</p>
+        <app-tip id="map-item-move" text="Drag to move, drag corners to resize. Must stay inside your zone." />
         <button type="button" class="btn danger" [disabled]="itemBusy()" (click)="deleteSelectedItem()">Delete item</button>
       </div>
     </aside>
@@ -178,7 +178,7 @@
           (change)="saveSelected()"
         />
         <span class="badge">{{ isTree ? 'Tree' : 'Bed' }}</span>
-        <button type="button" class="close delete" [attr.aria-label]="'Delete ' + (isTree ? 'tree' : 'bed')" [title]="'Delete ' + (isTree ? 'tree' : 'bed')" (click)="deleteSelected()">🗑</button>
+        <button type="button" class="close delete" [attr.aria-label]="'Delete ' + (isTree ? 'tree' : 'bed')" [title]="'Delete ' + (isTree ? 'tree' : 'bed')" (click)="deleteSelected()">Delete</button>
         <button type="button" class="close" aria-label="Close panel" (click)="closePanel()">×</button>
       </header>
 
@@ -189,7 +189,7 @@
       @if (panelWarnings().length) {
         <ul class="panel-warnings" role="list" aria-label="Warnings for this object">
           @for (warning of panelWarnings(); track warning) {
-            <li>⚠ {{ warning }}</li>
+            <li>{{ warning }}</li>
           }
         </ul>
       }
@@ -262,8 +262,8 @@
   [attr.aria-label]="wide() ? 'Resize side panel' : 'Resize map'"
   tabindex="0"
   [attr.aria-valuenow]="wide() ? dashWidth() : mapShare()"
-  [attr.aria-valuemin]="wide() ? 320 : 20"
-  [attr.aria-valuemax]="wide() ? 560 : 85"
+  [attr.aria-valuemin]="wide() ? dashMin : 20"
+  [attr.aria-valuemax]="wide() ? dashMax() : 85"
   (pointerdown)="startResize($event)"
   (keydown)="resizeByKey($event)"
 >

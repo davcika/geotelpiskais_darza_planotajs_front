@@ -6,8 +6,10 @@ export const BED_TAB_KEY = 'darza-planotajs.bed-tab';
 export const WIDE_QUERY = '(min-width: 900px)';
 
 const DASH_WIDTH_KEY = 'darza-planotajs.dash-width';
-const DASH_MIN = 320;
-const DASH_MAX = 560;
+export const DASH_MIN = 240;
+const DASH_MAX = 4000;
+/** Kartei vienmēr paliek vismaz tik daudz vietas */
+const MAP_MIN = 200;
 const MAP_SHARE_KEY = 'darza-planotajs.map-share';
 const SHARE_MIN = 20;
 const SHARE_MAX = 85;
@@ -32,11 +34,15 @@ export function saveTab(key: string, tab: string): void {
 }
 
 export function clampDash(width: number): number {
-  return Math.round(Math.min(DASH_MAX, Math.max(DASH_MIN, width)));
+  return Math.round(Math.min(dashMax(), Math.max(DASH_MIN, width)));
+}
+
+export function dashMax(): number {
+  return Math.max(DASH_MIN, Math.min(DASH_MAX, window.innerWidth - MAP_MIN));
 }
 
 export function readDashWidth(): number {
-  return readNumber(DASH_WIDTH_KEY, DASH_MIN, DASH_MAX, 420);
+  return clampDash(readNumber(DASH_WIDTH_KEY, DASH_MIN, DASH_MAX, 420));
 }
 
 export function saveDashWidth(width: number): void {
@@ -67,6 +73,9 @@ export function startDrag(event: PointerEvent, move: (e: PointerEvent) => void, 
     stop();
     end();
   };
+  // Notver rādītāju, lai vilkšana neapstātos virs kartes kanvas
+  const handle = event.currentTarget as Element | null;
+  try { handle?.setPointerCapture?.(event.pointerId); } catch { /* nav atbalsta */ }
   window.addEventListener('pointermove', move);
   window.addEventListener('pointerup', up);
   window.addEventListener('pointercancel', up);

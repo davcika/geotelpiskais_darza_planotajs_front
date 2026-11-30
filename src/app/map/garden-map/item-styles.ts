@@ -69,7 +69,7 @@ export function itemStyleFn(typeOf: (key: string) => ItemType | undefined, selec
         new Style({
           stroke: plain ? new Stroke({ color: stroke, width: 3 }) : undefined,
           text: new TextStyle({
-            text: image(16) ? `${formatNumber(length)} m` : `${icon} ${formatNumber(length)} m`,
+            text: fence || image(16) ? `${formatNumber(length)} m` : `${icon} ${formatNumber(length)} m`,
             placement: 'line',
             font: '600 12px sans-serif',
             fill: labelFill,
@@ -78,7 +78,8 @@ export function itemStyleFn(typeOf: (key: string) => ItemType | undefined, selec
           }),
         }),
       );
-      const lineIcon = image(18);
+      // Žogu atpazīst pēc stabiem, ikona tikai aizsegtu garuma uzrakstu
+      const lineIcon = fence ? null : image(18);
       if (lineIcon) styles.push(new Style({ geometry: new Point(geometry.getCoordinateAt(0.5)), image: lineIcon }));
       if (highlight) {
         styles.push(new Style({ geometry: new MultiPoint(geometry.getCoordinates()), image: vertexImage }));
@@ -183,13 +184,13 @@ function fenceStyles(line: LineString, resolution: number, selected: boolean): S
   const railPx = Math.max(2, Math.min(8, 0.08 / resolution));
   const styles: Style[] = [
     ...(selected ? [new Style({ stroke: new Stroke({ color: SELECTED_COLOR, width: railPx + 6 }) })] : []),
-    new Style({ stroke: new Stroke({ color: '#6b4423', width: railPx + 2 }) }),
-    new Style({ stroke: new Stroke({ color: '#c49a6c', width: Math.max(1, railPx - 1.5) }) }),
+    new Style({ stroke: new Stroke({ color: '#7d5c36', width: railPx + 2 }) }),
+    new Style({ stroke: new Stroke({ color: '#c9a77a', width: Math.max(1, railPx - 1.5) }) }),
   ];
   if (FENCE_PICKET_STEP_M / resolution >= 5) {
     const half = Math.max(3, 0.06 / resolution);
     for (const { at, angle } of pointsAlong(line, FENCE_PICKET_STEP_M, FENCE_PICKET_STEP_M / 2)) {
-      styles.push(new Style({ geometry: new Point(at), image: new RegularShape({ points: 2, radius: half, rotation: -angle, rotateWithView: true, stroke: new Stroke({ color: '#8b5e34', width: 1.5 }) }) }));
+      styles.push(new Style({ geometry: new Point(at), image: new RegularShape({ points: 2, radius: half, rotation: -angle, rotateWithView: true, stroke: new Stroke({ color: '#7d5c36', width: 1.5 }) }) }));
     }
   }
   if (FENCE_POST_STEP_M / resolution >= 8) {

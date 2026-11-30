@@ -1,14 +1,16 @@
 import { AfterViewInit, Component, ElementRef, output, signal, viewChild } from '@angular/core';
+import { TipComponent } from '../tour/tip.component';
 
 /** Dobi var izveidot, ierakstot izmērus, ja nav ērti zīmēt ar peli */
 @Component({
+  imports: [TipComponent],
   selector: 'app-bed-size-dialog',
   styleUrl: '../garden/dialog.scss',
   template: `
     <dialog #dialog aria-labelledby="bed-size-title" (cancel)="onCancel($event)">
       <form (submit)="$event.preventDefault(); save()">
         <h2 id="bed-size-title">Add bed by size</h2>
-        <p class="muted">The bed is placed in the middle of the map. Drag it to move it afterwards.</p>
+        <app-tip id="bed-size-placement" text="The bed is placed in the middle of the map. Drag it to move it afterwards." />
         <label class="block">
           Width, m
           <input #w class="field" type="number" min="0.2" max="100" step="0.1" required [value]="width()" (input)="width.set(w.valueAsNumber)" />

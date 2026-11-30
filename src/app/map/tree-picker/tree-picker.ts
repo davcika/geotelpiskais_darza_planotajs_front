@@ -3,7 +3,6 @@ import { AppIcon } from '../../ui/icon/icon';
 import type { Plant } from '../../planting/plant';
 
 let nextId = 0;
-const ICONS: Record<string, string> = { TREE: '🌳', SHRUB: '🌿', HEDGE: '🌲' };
 
 /** Koku meklētājs, kas ar tastatūru strādā tāpat kā adreses meklēšana */
 @Component({
@@ -67,7 +66,7 @@ export class TreePicker {
     const q = this.query().trim().toLowerCase();
     const list = this.plants()
       .filter((p) => !q || p.nameEn.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
-      .map((p) => ({ id: p.id, name: p.nameEn as string | null, icon: p.icon || ICONS[p.category] || '🌳', label: `${p.nameEn} (${p.category.toLowerCase()})` }));
+      .map((p) => ({ id: p.id, name: p.nameEn as string | null, icon: p.icon || 'tree', label: `${p.nameEn} (${p.category.toLowerCase()})` }));
     return q ? list : [{ id: 0, name: null, icon: '○', label: 'Not from catalog' }, ...list];
   });
 
