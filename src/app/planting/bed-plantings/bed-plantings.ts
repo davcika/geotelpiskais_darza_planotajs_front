@@ -1,3 +1,4 @@
+import { TipComponent } from '../../tour/tip.component';
 import { AppIcon } from '../../ui/icon/icon';
 import { plantIconUrl } from '../../ui/icons';
 import { ItemBadge } from '../../item/item-badge';
@@ -31,7 +32,7 @@ let nextUid = 0;
 /** Dobes stādījumi sezonā, jauns augs nonāk pirmajā brīvajā vietā tāpat kā plānotājā */
 @Component({
   selector: 'app-bed-plantings',
-  imports: [AppIcon, PacketPhotos, SpaceBar, ItemBadge, PlantPicker, PlantingUndoSnackbar, BedCompanions],
+  imports: [TipComponent, AppIcon, PacketPhotos, SpaceBar, ItemBadge, PlantPicker, PlantingUndoSnackbar, BedCompanions],
   templateUrl: './bed-plantings.html',
   styleUrl: './bed-plantings.scss',
 })

@@ -46,7 +46,7 @@
       <button type="button" class="icon-btn info" (click)="open(r.plant, $event)" [attr.aria-label]="'Details for ' + r.plant.nameEn">i</button>
       <button type="button" class="icon-btn star" [class.on]="favourites().has(r.plant.id)" (click)="toggleFav(r.plant.id)"
               [attr.aria-label]="'Favourite ' + r.plant.nameEn">{{ favourites().has(r.plant.id) ? '★' : '☆' }}</button>
-      <app-icon class="emoji" [plant]="r.plant.nameEn" [emoji]="r.plant.icon ?? '🌱'" [size]="22" />
+      <app-icon class="emoji" [plant]="r.plant.nameEn" [emoji]="r.plant.icon ?? 'plant'" [size]="22" />
       <span class="name">{{ r.plant.nameEn }}@if (r.suffix) { <span class="affected">{{ r.suffix }}</span>}<small>{{ r.plant.nameLv }} · {{ categoryLabel[r.plant.category] }}</small></span>
       <span class="num"><span class="lbl">Count </span>{{ r.count ?? '–' }}</span>
       <span class="num"><span class="lbl">Spacing </span>{{ formatCm(r.plant.spacingCm) }}</span>
@@ -73,7 +73,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="plant-modal-title" tabindex="-1" #modal
        (click)="$event.stopPropagation()" (keydown)="trapFocus($event)">
     <button type="button" class="icon-btn close" (click)="close()" aria-label="Close" #closeBtn>✕</button>
-    <h2 id="plant-modal-title"><app-icon [plant]="p.nameEn" [emoji]="p.icon ?? '🌱'" [size]="28" /> {{ p.nameEn }}</h2>
+    <h2 id="plant-modal-title"><app-icon [plant]="p.nameEn" [emoji]="p.icon ?? 'plant'" [size]="28" /> {{ p.nameEn }}</h2>
     <p class="muted">{{ p.nameLv }} · {{ categoryLabel[p.category] }} · {{ p.family }}</p>
     <dl>
       <dt>Spacing</dt><dd>{{ formatCm(p.spacingCm) }} in row, {{ formatCm(p.rowSpacingCm) }} between rows</dd>

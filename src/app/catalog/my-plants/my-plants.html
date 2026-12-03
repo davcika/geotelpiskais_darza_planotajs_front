@@ -8,7 +8,7 @@
 
 <form class="card" (ngSubmit)="save()" novalidate>
   <h2>{{ editingId() === null ? 'Add a plant' : 'Edit plant' }}</h2>
-  <p class="muted">Dates are month-day, e.g. 05-25. Your plant is visible only to you unless you share it.</p>
+  <app-tip id="my-plants-intro" text="Dates are month-day, e.g. 05-25. Your plant is visible only to you unless you share it." />
   <div class="grid">
     <label>Name (English) <input name="nameEn" [(ngModel)]="draft.nameEn" maxlength="60" id="f-nameEn" (blur)="touch('nameEn')" [attr.aria-invalid]="shown('nameEn') ? 'true' : null" [attr.aria-describedby]="shown('nameEn') ? 'e-nameEn' : null" />
           @if (shown('nameEn'); as m) { <span class="field-error" id="e-nameEn">{{ m }}</span> }</label>

@@ -14,7 +14,7 @@ import { focusables, trapTab } from '../../ui/focus-trap';
 import { formatCm, formatSpacingPair, TimelineBar, timelineBars } from '../timeline';
 import { countPlants, ObjectLite, PlantingLite } from './garden-count';
 import { affectedLabel, ItemEffects } from '../../item/item-api';
-import { effectPlant } from '../../item/item-view';
+import { effectPlant, shiftLabel } from '../../item/item-view';
 
 const CATEGORY_LABEL: Record<PlantCategory, string> = {
   VEGETABLE: 'Vegetables', HERB: 'Herbs', FLOWER: 'Flowers', BULB: 'Bulbs', SHRUB: 'Shrubs', TREE: 'Trees', HEDGE: 'Hedges',
@@ -136,7 +136,7 @@ export class PlantOverview {
     const beds = objects.filter((o) => o.type !== 'TREE');
     const affected: Row[] = [...groups.entries()].map(([key, g]) => ({
       key,
-      suffix: g.suffix,
+      suffix: shiftLabel(g.plant, g.effect),
       plant: g.plant,
       bars: timelineBars(effectPlant(g.plant, g.effect)),
       count: countPlants(g.list, beds, byId).get(g.plant.id) ?? g.list.length,

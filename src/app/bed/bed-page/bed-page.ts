@@ -1,4 +1,5 @@
 import { AppIcon } from '../../ui/icon/icon';
+import { TipComponent } from '../../tour/tip.component';
 import { itemIconUrl, plantIconUrl } from '../../ui/icons';
 import { Component, computed, DestroyRef, effect, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -10,6 +11,7 @@ import { problemDetail } from '../../shared/format';
 import { readStored, writeStored } from '../../shared/storage';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Feature } from 'ol';
+import { Polygon } from 'ol/geom';
 import { GardenApi } from '../../map/garden-map/garden-api';
 import { getProps } from '../../map/garden-map/garden-object';
 import {
@@ -32,7 +34,7 @@ import {
   tryPlace,
 } from '../../planting/bed-blocks';
 import { BedGrid, Cell, cellKey, MAX_DIVISIONS } from '../../planting/bed-grid';
-import { rectToMap, toMap } from '../../planting/bed-frame';
+import { BedFrame, rectToMap, toMap } from '../../planting/bed-frame';
 import {
   blockFields,
   boxOfPts,
@@ -123,6 +125,37 @@ const ARROWS: Record<string, Pt> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], Arr
 type Layer = 'plants' | 'protection';
 const LAYER_KEY = 'darza-planotajs.bed-layer';
 
+/** Mazākā dobes vai pārsega mala metros */
+const MIN_SIDE_M = 0.1;
+const round2 = (v: number) => Math.round(v * 100) / 100;
+
+/** Taisnstūris dobes rāmī, ja punkti ir tieši tā stūri, citādi null */
+function rectOf(pts: Pt[]): Block | null {
+  const corners = pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 1e-6);
+  if (corners.length > 4 && Math.hypot(corners[0][0] - corners.at(-1)![0], corners[0][1] - corners.at(-1)![1]) < 1e-6) corners.pop();
+  if (corners.length !== 4) return null;
+  const b = boxOfPts(corners);
+  const eps = 1e-3;
+  const onCorner = ([x, y]: Pt) =>
+    (Math.abs(x - b.minX) < eps || Math.abs(x - b.maxX) < eps) && (Math.abs(y - b.minY) < eps || Math.abs(y - b.maxY) < eps);
+  return corners.every(onCorner) ? { x: b.minX, y: b.minY, w: b.maxX - b.minX, h: b.maxY - b.minY } : null;
+}
+
+/** Taisnstūra malas pārbīde ar rokturi, pievelkot pa 5 cm un turot robežās */
+function stretched(o: Block, handle: Handle, dx: number, dy: number, inner: { minX: number; minY: number; maxX: number; maxY: number } | null,
+  outer: Block | null): Block {
+  let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
+  if (handle.includes('w')) x0 = Math.min(o.x + snap(dx), inner?.minX ?? x1 - MIN_SIDE_M);
+  if (handle.includes('e')) x1 = Math.max(x1 + snap(dx), inner?.maxX ?? x0 + MIN_SIDE_M);
+  if (handle.includes('s')) y0 = Math.min(o.y + snap(dy), inner?.minY ?? y1 - MIN_SIDE_M);
+  if (handle.includes('n')) y1 = Math.max(y1 + snap(dy), inner?.maxY ?? y0 + MIN_SIDE_M);
+  if (outer) {
+    x0 = Math.max(x0, outer.x); y0 = Math.max(y0, outer.y);
+    x1 = Math.min(x1, outer.x + outer.w); y1 = Math.min(y1, outer.y + outer.h);
+  }
+  return { x: round2(x0), y: round2(y0), w: round2(x1 - x0), h: round2(y1 - y0) };
+}
+
 /** Sesijā atcerētais slānis, citādi augi */
 function readLayer(): Layer {
   return readStored(LAYER_KEY, 'session') === 'protection' ? 'protection' : 'plants';
@@ -131,7 +164,7 @@ function readLayer(): Layer {
 /** Dobes lapa ar augu blokiem un stādījumiem, dati kopīgi ar karti, tāpēc izmaiņas redzamas abās vietās */
 @Component({
   selector: 'app-bed-page',
-  imports: [AppIcon, BedPlantings, CollapsibleSection, RouterLink, SoilCard, SpaceBar, ItemPalette, PlantPicker],
+  imports: [AppIcon, BedPlantings, CollapsibleSection, RouterLink, SoilCard, SpaceBar, ItemPalette, PlantPicker, TipComponent],
   providers: [GardenApi, PlantingStore],
   templateUrl: './bed-page.html',
   styleUrls: ['./bed-page.scss', './bed-toolbar.scss'],
@@ -183,6 +216,41 @@ export class BedPage implements OnDestroy {
 
   /** Velkamais elements, saglabā tikai atlaižot */
   protected readonly itemDrag = signal<{ id: number; geometry: string } | null>(null);
+  /** Dobes jaunais taisnstūris vecās dobes metros, kamēr velk tās malu */
+  protected readonly bedResize = signal<Block | null>(null);
+
+  /** Taisnstūra dobe, kuras malas var vilkt, ja nav izvēlēts bloks */
+  private readonly bedRect = computed((): Block | null => {
+    const bf = this.grid()?.frame;
+    return bf ? rectOf(bf.ring) : null;
+  });
+
+  /** Izvēlētais laukuma pārsegs kā taisnstūris dobes metros */
+  private readonly itemRect = computed(() => {
+    const grid = this.grid();
+    const id = this.selectedItemId();
+    if (!grid || id === null || this.layer() !== 'protection') return null;
+    const item = this.items().find((i) => i.id === id);
+    const type = this.itemTypes().find((t) => t.key === item?.typeKey);
+    if (!item || type?.shape !== 'AREA') return null;
+    const moving = this.itemDrag();
+    const rect = rectOf(localFootprint(moving?.id === id ? moving.geometry : item.geometry, type, grid.frame));
+    return rect ? { item, rect } : null;
+  });
+
+  /** Ko tagad var izstiept ar rokturiem, SVG koordinātās */
+  protected readonly resizeTarget = computed(() => {
+    const f = this.frame();
+    if (!f || this.plantings.painting() || this.drag()) return null;
+    const target = this.layer() === 'protection'
+      ? (this.itemRect() ? { kind: 'item' as const, rect: this.itemRect()!.rect } : null)
+      : !this.selectedId() && !this.locked() && this.bedRect()
+        ? { kind: 'bed' as const, rect: this.bedResize() ?? this.bedRect()! }
+        : null;
+    if (!target) return null;
+    const r = target.rect;
+    return { kind: target.kind, x: r.x, y: f.height - r.y - r.h, w: r.w, h: r.h };
+  });
 
   private readonly svg = viewChild<ElementRef<SVGSVGElement>>('svg');
   /** Pagrieztā grupa, caur kuru pārrēķina rādītāja vietu */
@@ -230,12 +298,16 @@ export class BedPage implements OnDestroy {
     const bf = grid.frame;
     const { width, height } = bf;
     const pad = Math.max(width, height) * 0.01;
+    // Velkot dobes malu uz āru, skats aug līdzi
+    const d = this.bedResize();
+    const x0 = Math.min(0, d?.x ?? 0), y0 = Math.min(0, d?.y ?? 0);
+    const x1 = Math.max(width, d ? d.x + d.w : 0), y1 = Math.max(height, d ? d.y + d.h : 0);
     return {
       bed: bf,
       rot: bf.angleDeg,
-      viewBox: `${-pad} ${-pad} ${width + 2 * pad} ${height + 2 * pad}`,
-      viewW: width + 2 * pad,
-      viewH: height + 2 * pad,
+      viewBox: `${x0 - pad} ${height - y1 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`,
+      viewW: x1 - x0 + 2 * pad,
+      viewH: y1 - y0 + 2 * pad,
       width,
       height,
       outline: bf.ring.map(([x, y]) => `${x},${height - y}`).join(' '),
@@ -668,6 +740,85 @@ export class BedPage implements OnDestroy {
     });
   }
 
+  // Dobes un pārsega izmēra maiņa ar rokturiem
+
+  protected startResize(handle: Handle, event: PointerEvent): void {
+    const grid = this.grid();
+    const target = this.resizeTarget();
+    const start = this.toLocal(event);
+    if (event.button !== 0 || !grid || !target || !start) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const bf = grid.frame;
+    const sel = target.kind === 'item' ? this.itemRect() : null;
+    const orig = sel ? sel.rect : this.bedRect();
+    if (!orig) return;
+    // Dobi nevar samazināt mazāku par stādījumiem, pārsegs paliek dobē
+    const blocks = target.kind === 'bed' ? this.otherBlocks(null) : [];
+    const inner = blocks.length ? boxOfPts(blocks.flatMap((b) => [[b.x, b.y], [b.x + b.w, b.y + b.h]] as Pt[])) : null;
+    const outer = sel ? (() => {
+      const x = Math.min(0, orig.x), y = Math.min(0, orig.y);
+      return { x, y, w: Math.max(bf.width, orig.x + orig.w) - x, h: Math.max(bf.height, orig.y + orig.h) - y };
+    })() : null;
+    let last = orig;
+    const move = (e: PointerEvent) => {
+      const p = this.toLocal(e);
+      if (!p) return;
+      last = stretched(orig, handle, p[0] - start[0], p[1] - start[1], inner, outer);
+      if (sel) this.itemDrag.set({ id: sel.item.id, geometry: this.rectGeometry(bf, last) });
+      else this.bedResize.set(last);
+    };
+    const up = (e: PointerEvent) => {
+      ctrl.abort();
+      this.bedResize.set(null);
+      this.itemDrag.set(null);
+      if (e.type !== 'pointerup' || sameBlock(last, orig)) return;
+      if (sel) this.saveItemGeometry(sel.item, this.rectGeometry(bf, last));
+      else this.saveBedRect(last);
+    };
+    const ctrl = this.listenDrag(move, up);
+  }
+
+  private rectGeometry(bf: BedFrame, r: Block): string {
+    return JSON.stringify({ type: 'Polygon', coordinates: [rectToMap(bf, r.x, r.y, r.w, r.h)] });
+  }
+
+  /** Jaunā dobes kontūra, stādījumus pārbīda, lai tie paliek tajā pašā vietā dārzā */
+  private saveBedRect(r: Block): void {
+    const grid = this.grid();
+    const feature = this.bedFeature;
+    if (!grid || !feature) return;
+    const bf = grid.frame;
+    const oldGeometry = feature.getGeometry()!.clone();
+    const oldPlantings = this.plantings.plantings();
+    feature.setGeometry(new Polygon([rectToMap(bf, r.x, r.y, r.w, r.h)]));
+    const next = BedGrid.of(feature);
+    const moved = this.plantings.forObject(this.id).flatMap((p) => {
+      const b = blockOf(p, bf);
+      if (!b) return [];
+      return [{ id: p.id, input: { ...toInput(p), ...blockFields({ ...b, x: b.x - r.x, y: b.y - r.y }, next.frame.angleDeg) } }];
+    });
+    const byId = new Map(moved.map((m) => [m.id, m.input]));
+    this.plantings.plantings.update((list) => list.map((p) => (byId.has(p.id) ? { ...p, ...byId.get(p.id) } : p)));
+    this.grid.set(next);
+    this.announcement.set(`Bed resized to ${formatMeters(r.w)} × ${formatMeters(r.h)} m.`);
+    // Stādījumus sūta pēc dobes, jo serveris tos pārbauda pret saglabāto dobi
+    this.api.save(feature).subscribe({
+      next: () => {
+        for (const m of moved) {
+          const p = oldPlantings.find((o) => o.id === m.id);
+          if (p && (r.x !== 0 || r.y !== 0 || p.blockAngle !== m.input.blockAngle)) this.plantings.update(m.id, m.input);
+        }
+      },
+      error: (error) => {
+        feature.setGeometry(oldGeometry);
+        this.plantings.plantings.set(oldPlantings);
+        this.grid.set(BedGrid.of(feature));
+        this.notice.set(problemDetail(error, 'Could not resize the bed. Try again.'));
+      },
+    });
+  }
+
   // Bloka pārvietošana un izmēra maiņa
 
   protected startBlockDrag(view: BlockView, handle: Handle, event: PointerEvent): void {
@@ -863,7 +1014,7 @@ export class BedPage implements OnDestroy {
     return [p.x, f.height - p.y];
   }
 
-  protected handlePos(view: BlockView, handle: Handle): Pt {
+  protected handlePos(view: { x: number; y: number; w: number; h: number }, handle: Handle): Pt {
     const x = handle.includes('w') ? view.x : handle.includes('e') ? view.x + view.w : view.x + view.w / 2;
     const y = handle.includes('n') ? view.y : handle.includes('s') ? view.y + view.h : view.y + view.h / 2;
     return [x, y];

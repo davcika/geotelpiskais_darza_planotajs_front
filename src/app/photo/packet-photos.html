@@ -4,13 +4,13 @@
       @if (photo.url) {
         <img [src]="photo.url" alt="Seed packet" />
       } @else if (photo.failed) {
-        <span class="failed" aria-hidden="true" title="Could not load photo">⚠</span>
+        <span class="failed" aria-hidden="true" title="Could not load photo">!</span>
       }
     </button>
   }
   @if (photos().length < max) {
     <label class="add" [class.busy]="busy()" title="Add packet photo">
-      <span aria-hidden="true">{{ busy() ? '…' : '📷+' }}</span>
+      <span aria-hidden="true">{{ busy() ? '…' : '+ Photo' }}</span>
       <span class="sr-only">{{ busy() ? 'Uploading packet photo' : 'Add packet photo' }}</span>
       <input type="file" accept="image/jpeg,image/png,image/webp,image/*" capture="environment" [disabled]="busy()" (change)="onFile(fileInput)" #fileInput />
     </label>

@@ -40,5 +40,5 @@ export class SpaceBar {
   readonly compact = input(false);
   protected readonly Math = Math;
   protected readonly cap = computed(() => capacity(this.usedM2(), this.bedM2()));
-  protected readonly icon = computed(() => ({ ok: null, tight: '▲', over: '⚠' })[this.cap().level]);
+  protected readonly icon = computed(() => ({ ok: null, tight: '▲', over: '!' })[this.cap().level]);
 }

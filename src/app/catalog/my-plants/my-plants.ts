@@ -1,3 +1,4 @@
+import { TipComponent } from '../../tour/tip.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -22,7 +23,7 @@ function emptyDraft(): PlantInput {
 /** Lietotāja paša augi, un kopīgotos vispirms pārbauda admins */
 @Component({
   selector: 'app-my-plants',
-  imports: [FormsModule, RouterLink],
+  imports: [TipComponent, FormsModule, RouterLink],
   templateUrl: './my-plants.html',
   styleUrls: ['../catalog.scss', './my-plants.scss'],
 })

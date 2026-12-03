@@ -22,6 +22,17 @@ export function shiftedHint(plant: Plant, effect: ItemEffect | undefined): strin
   return `${verb} from ${formatDate(effect.outdoorFrom)} (${shift}${extra})`;
 }
 
+/** Pārskata birka ar elementu nosaukumiem un nobīdi, piem. "[Garden fleece · 3 weeks earlier]" */
+export function shiftLabel(plant: Plant, effect: ItemEffect | undefined): string {
+  if (!effect || !effect.affectedBy.length) return '';
+  const parts: string[] = [];
+  const earlier = plant.outdoorFrom ? daysBetween(effect.outdoorFrom, plant.outdoorFrom) : 0;
+  if (earlier > 0) parts.push(`${formatShift(earlier)} earlier`);
+  if (effect.harvestExtraDays > 0) parts.push(`harvest +${formatShift(effect.harvestExtraDays)}`);
+  const names = effect.affectedBy.map((a) => a.name).join(', ');
+  return `[${names}${parts.length ? ' · ' + parts.join(', ') : ''}]`;
+}
+
 /** Augs ar nobīdītiem logiem pārskata laika joslai */
 export function effectPlant(plant: Plant, effect: ItemEffect): Plant {
   return {

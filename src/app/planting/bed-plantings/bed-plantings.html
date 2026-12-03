@@ -12,7 +12,7 @@
     <p class="muted">Saving the bed…</p>
   } @else if (picking()) {
     <div class="form">
-      <p class="hint" [id]="uid + '-pick-hint'">Pick a plant — it goes into the first free spot in the bed.</p>
+      <app-tip id="plantings-pick" text="Pick a plant — it goes into the first free spot in the bed." />
       <app-plant-picker [plants]="store.plants()" [loading]="store.plantsLoading()" [error]="store.plantsError()" (retry)="store.loadPlants()" actionLabel="Add" (picked)="choose($event)" />
       <button type="button" class="btn" (click)="picking.set(false)">Cancel</button>
     </div>
@@ -59,14 +59,14 @@
       @for (planting of plantings(); track planting.id) {
         <li>
           @if (plant(planting); as pl) {
-            <app-icon class="plant-icon" [plant]="pl.nameEn" [emoji]="pl.icon ?? '🌱'" [size]="20" />
+            <app-icon class="plant-icon" [plant]="pl.nameEn" [emoji]="pl.icon ?? 'plant'" [size]="20" />
           } @else {
             <span class="dot" [style.background]="familyColor(plant(planting))"></span>
           }
           <span class="what">
             {{ plant(planting)?.nameEn }}
             @if (badNames(planting); as bad) {
-              <span class="nb bad" [title]="'Bad neighbour: ' + bad" aria-hidden="true">⚠</span>
+              <span class="nb bad" [title]="'Bad neighbour: ' + bad" aria-hidden="true">!</span>
               <span class="sr-only">Bad neighbour: {{ bad }}</span>
             } @else if (goodNames(planting); as good) {
               <span class="nb good" [title]="'Good neighbour: ' + good" aria-hidden="true">✓</span>
@@ -107,7 +107,7 @@
       }
     </ul>
     @if (store.painting()) {
-      <p class="hint">Click or drag over the grid to fill cells. Click a filled cell to clear it.</p>
+      <app-tip id="plantings-paint" text="Click or drag over the grid to fill cells. Click a filled cell to clear it." />
     } @else {
       <button type="button" class="btn" (click)="startAdd()">+ Add planting</button>
     }

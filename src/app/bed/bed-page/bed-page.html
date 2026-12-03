@@ -17,14 +17,14 @@
     <aside class="col left">
       <section class="card palette" [class.active]="layer() === 'plants'" aria-label="Plants" data-tour="bed-palette">
         <h2>Plants</h2>
-        <p class="hint">Drag a plant onto the bed, or click to place it in the first free spot.</p>
+        <app-tip id="bed-plants-palette" text="Drag a plant onto the bed, or click to place it in the first free spot." />
         <app-plant-picker [plants]="plantings.plants()" [loading]="plantings.plantsLoading()" [error]="plantings.plantsError()" (retry)="plantings.loadPlants()" [draggable]="true" actionLabel="Place in the bed:" maxHeight="45vh"
           (pressed)="startPaletteDrag($event.plant, $event.event)" (picked)="placeAnywhere($event)" />
       </section>
 
       <section class="card covers" [class.active]="layer() === 'protection'" aria-label="Season protection">
         <h2>Protection</h2>
-        <p class="hint">Drag a greenhouse, cold frame or fleece onto the bed (or click to cover the middle). Plants underneath can go out earlier.</p>
+        <app-tip id="bed-protection-palette" text="Drag a greenhouse, cold frame or fleece onto the bed (or click to cover the middle). Plants underneath can go out earlier." />
         @for (r of itemRects(); track r.item.id) {
           <p class="cover-row"><app-icon [item]="r.type.key" [emoji]="r.type.icon" [size]="20" /> {{ r.name }}
             <button type="button" class="link" [attr.aria-label]="'Remove ' + r.name" (click)="removeItem(r.item, r.name)">✕</button></p>
@@ -44,8 +44,8 @@
             <summary aria-label="How to edit the bed" title="How to edit the bed">?</summary>
             <p>{{ f.rot ? 'Rotated ' + f.rot + '° to align the bed.' : 'North is up.' }}
               {{ plantings.painting() ? 'Click or drag to fill cells, then press Done.'
-                : layer() === 'plants' ? 'Drag a block to move it, drag its handles to resize. Arrow keys move the selected block, Shift + arrows resize, Delete removes. Blocks snap to the 5 cm grid; size grows by one plant spacing.'
-                : 'Drag a cover by its edge or label. Arrow keys move the selected cover by 5 cm, Delete removes it.' }}</p>
+                : layer() === 'plants' ? 'Drag a block to move it, drag its handles to resize. Arrow keys move the selected block, Shift + arrows resize, Delete removes. Blocks snap to the 5 cm grid; size grows by one plant spacing. With no block selected, drag the handles on the bed edge to resize the bed.'
+                : 'Drag a cover by its edge or label, or the handles of a selected cover to resize it. Arrow keys move the selected cover by 5 cm, Delete removes it.' }}</p>
           </details>
         </div>
         <div class="meta">
@@ -80,7 +80,7 @@
             <clipPath id="bed-clip-{{ id }}"><polygon [attr.points]="f.outline" /></clipPath>
           </defs>
           <g #content>
-          <polygon class="outline" aria-hidden="true" [attr.points]="f.outline" />
+          <polygon class="outline" aria-hidden="true" [attr.points]="f.outline" (pointerdown)="layer() === 'plants' && selectedId.set(null)" />
           <path class="base-grid" aria-hidden="true" [attr.d]="baseGrid()" [attr.clip-path]="'url(#bed-clip-' + id + ')'" />
           @for (c of cells(); track c.key) {
             <g aria-hidden="true" (pointerdown)="onCellDown(c, $event)" (pointerenter)="onCellEnter(c)">
@@ -148,7 +148,7 @@
             </g>
           }
           <!-- Siltumnīcas un lecekti virs dobes kā caurspīdīgs stikls, kas klikšķus neaiztur -->
-          <g [attr.clip-path]="'url(#bed-clip-' + id + ')'">
+          <g class="cover-layer" [attr.clip-path]="'url(#bed-clip-' + id + ')'">
           @for (r of itemRects(); track r.item.id) {
             <!-- Velk aiz malas vai uzraksta, iekšpuse klikšķus laiž cauri uz blokiem -->
             <g class="cover" [class.dragging]="itemDrag()?.id === r.item.id" [class.selected]="r.item.id === selectedItemId()"
@@ -170,6 +170,22 @@
           }
           </g>
           <polygon class="outline top" aria-hidden="true" [attr.points]="f.outline" />
+          <!-- Dobes vai izvēlētā pārsega rokturi, ārpus apgriešanas, lai dobi var arī palielināt -->
+          @if (resizeTarget(); as t) {
+            <g class="resize-target" [class.bed-target]="t.kind === 'bed'" aria-hidden="true">
+              <rect class="resize-outline" [attr.x]="t.x" [attr.y]="t.y" [attr.width]="t.w" [attr.height]="t.h" />
+              @for (h of handles; track h) {
+                <g class="handle-wrap" [attr.data-handle]="h" (pointerdown)="startResize(h, $event)">
+                  <rect class="handle-hit"
+                    [attr.x]="handlePos(t, h)[0] - hitM() / 2" [attr.y]="handlePos(t, h)[1] - hitM() / 2"
+                    [attr.width]="hitM()" [attr.height]="hitM()" />
+                  <rect class="handle"
+                    [attr.x]="handlePos(t, h)[0] - handleM() / 2" [attr.y]="handlePos(t, h)[1] - handleM() / 2"
+                    [attr.width]="handleM()" [attr.height]="handleM()" [attr.rx]="handleM() * 0.2" />
+                </g>
+              }
+            </g>
+          }
           </g>
         </svg>
         </div>
@@ -239,6 +255,6 @@
 
 @if (ghost(); as gh) {
   <div class="ghost" aria-hidden="true" [class.invalid]="gh.invalid" [style.left.px]="gh.x" [style.top.px]="gh.y">
-    <app-icon [plant]="gh.plant.nameEn" [emoji]="gh.plant.icon ?? '🌱'" [size]="20" /> {{ gh.plant.nameEn }}{{ gh.invalid ? ' — ' + gh.invalid : '' }}
+    <app-icon [plant]="gh.plant.nameEn" [emoji]="gh.plant.icon ?? 'plant'" [size]="20" /> {{ gh.plant.nameEn }}{{ gh.invalid ? ' — ' + gh.invalid : '' }}
   </div>
 }
