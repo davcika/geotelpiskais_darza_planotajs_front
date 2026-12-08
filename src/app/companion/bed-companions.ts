@@ -8,7 +8,7 @@ import { bedPairs, CompanionStore } from './companions';
     @if (bad().length || good().length) {
       <section class="companions" aria-label="Plant neighbours">
         @for (p of bad(); track p.a + '-' + p.b) {
-          <p class="pair bad" role="status">⚠ <strong>{{ name(p.a) }}</strong> and <strong>{{ name(p.b) }}</strong> are bad neighbours</p>
+          <p class="pair bad" role="status"><strong>{{ name(p.a) }}</strong> and <strong>{{ name(p.b) }}</strong> are bad neighbours</p>
         }
         @if (good().length > 3) {
           <details class="pair good">
